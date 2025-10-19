@@ -1,0 +1,42 @@
+# config-mysql-to-kafka.yml
+
+# 1. 数据源: 从 MySQL 数据库读取数据
+source:
+  type: mysql
+  params:
+    dsn: "root:your_password@tcp(127.0.0.1:3306)/my_database?parseTime=true"
+    # 查询语句可以写的更宽泛，将过滤和塑形交给处理器
+    query: "SELECT user_id, username, email, creation_time, status FROM users;"
+
+# 2. 处理器链: 在数据发送到 Kafka 前进行脱敏和塑形
+processors:
+  # 第一个处理器: 对 email 列进行 MD5 哈希脱敏
+  - type: mask_data
+    params:
+      column: "email"
+      method: "md5"
+
+  # 第二个处理器: 重命名列以符合事件消息格式
+  - type: rename_column
+    params:
+      mapping:
+        user_id: "id"
+        creation_time: "event_timestamp"
+
+  # 第三个处理器: 只选择需要发布到 Kafka 的字段
+  - type: select_columns
+    params:
+      columns:
+        - "id"
+        - "username"
+        - "email" # 这是脱敏后的 email
+        - "event_timestamp"
+        - "status"
+
+# 3. 数据汇: 将最终处理好的数据作为消息写入到 Kafka
+sink:
+  type: kafka
+  params:
+    brokers:
+      - "127.0.0.1:9092"
+    topic: "mysql-users-to-kafka"

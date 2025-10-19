@@ -1,0 +1,34 @@
+# config-pgsql-to-kafka.yml
+
+# 1. 数据源: 从 PostgreSQL 数据库读取数据
+source:
+  type: pgsql
+  params:
+    dsn: "postgres://your_user:your_password@127.0.0.1:5432/my_database?sslmode=disable"
+    # 查询所有用户，将过滤逻辑交给处理器
+    query: "SELECT user_id, username, email, creation_time, status FROM users;"
+
+# 2. 处理器链: 在数据发送到 Kafka 前进行过滤和塑形
+processors:
+  # 第一个处理器: 只选择状态为 'active' 的用户
+  - type: filter_rows
+    params:
+      column: "status"
+      operator: "=="
+      value: "active"
+
+  # 第二个处理器: 只选择需要发布到 Kafka 的核心字段
+  - type: select_columns
+    params:
+      columns:
+        - "user_id"
+        - "username"
+        - "email"
+
+# 3. 数据汇: 将最终处理好的数据作为消息写入到 Kafka
+sink:
+  type: kafka
+  params:
+    brokers:
+      - "127.0.0.1:9092"
+    topic: "pgsql-users-to-kafka"

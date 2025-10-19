@@ -1,0 +1,61 @@
+# config-csv-to-mysql-with-processors.yml
+
+# 1. 数据源: 从哪个CSV文件读取
+source:
+  type: csv
+  params:
+    file_path: "./users_with_age.csv"
+    has_header: true
+    delimiter: ","
+
+# 2. 处理器链: 按顺序对数据进行转换
+processors:
+  - type: convert_type
+    params:
+      column: "id"
+      type: "integer"
+  - type: convert_type
+    params:
+      column: "age"
+      type: "integer"
+  - type: filter_rows
+    params:
+      column: "age"
+      operator: ">"
+      value: 30
+  - type: mask_data
+    params:
+      column: "email"
+      method: "sha256"
+  - type: rename_column
+    params:
+      mapping:
+        name: "full_name"
+  - type: select_columns
+    params:
+      columns:
+        - "id"
+        - "full_name"
+        - "email"
+
+# 3. 数据汇: 将最终处理好的数据写入到MySQL的'users'表中
+sink:
+  type: mysql
+  params:
+    dsn: "root:123456@tcp(127.0.0.1:3306)/db1"
+    table: "users"
+    column_mapping:
+      id: "user_id"
+      full_name: "user_name"
+      email: "user_tel"
+
+# 4. 管道高级配置 (可选)
+pipeline:
+  # Sink 端批量写入的大小。对于数据库写入，较大的值可以提高性能。
+  # 默认值: 100
+  batch_size: 200
+
+  # 管道中每个通道 (channel) 的缓冲大小。较大的值可以减少 goroutine 之间的等待，
+  # 但会消耗更多内存。适用于 Source 读取速度远快于 Sink 写入速度的场景。
+  # 默认值: 1000
+  channel_size: 2000

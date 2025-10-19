@@ -1,0 +1,33 @@
+# config-json-to-kafka.yml
+
+# 1. 数据源: 从哪个JSON文件读取
+source:
+  type: json
+  params:
+    file_path: "./users.json"
+
+# 2. 处理器链: (可选)
+processors:
+  # 第一个处理器: 重命名列以符合标准事件格式
+  - type: rename_column
+    params:
+      mapping:
+        id: "record_id"
+        created_at: "event_timestamp"
+
+  # 第二个处理器: 选择并排序最终要发送的字段
+  - type: select_columns
+    params:
+      columns:
+        - "record_id"
+        - "name"
+        - "email"
+        - "event_timestamp"
+
+# 3. 数据汇: 将数据作为消息写入到Kafka
+sink:
+  type: kafka
+  params:
+    brokers:
+      - "127.0.0.1:9092"
+    topic: "user-events"

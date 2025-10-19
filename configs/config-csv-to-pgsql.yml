@@ -1,0 +1,28 @@
+# config-csv-to-pgsql.yml
+
+# 1. 数据源: 从哪个CSV文件读取
+source:
+  type: csv
+  params:
+    file_path: 'C:\Users\zhangke\GolandProjects\Go-Pocket-ETL\configs\data\users.csv'
+    has_header: true
+    delimiter: ","
+
+# 2. 处理器链: (可选)
+processors:
+  # 将 id 列从字符串转换为整数，以匹配数据库中的 integer/bigint 类型
+  - type: convert_type
+    params:
+      column: "id"
+      type: "integer"
+
+# 3. 数据汇: 将数据写入到PostgreSQL的'users'表中
+sink:
+  type: pgsql
+  params:
+    dsn: 'postgres://postgres:123456@127.0.0.1:5432/postgres?sslmode=disable'
+    table: "users"
+    column_mapping:
+      id: "user_id"
+      full_name: "user_name"
+      email: "email"

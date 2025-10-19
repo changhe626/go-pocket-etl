@@ -1,0 +1,41 @@
+# config-csv-to-stdout.yml
+
+# 这是一个用于调试和快速预览的示例配置文件
+
+# 1. 数据源: 从哪个CSV文件读取
+source:
+  type: csv
+  params:
+    file_path: "./users_with_age.csv"
+    has_header: true
+    delimiter: ","
+
+# 2. 处理器链: 在打印到控制台之前对数据进行转换
+processors:
+  # 第一个处理器: 将 age 列从字符串转换为整数
+  - type: convert_type
+    params:
+      column: "age"
+      type: "integer"
+
+  # 第二个处理器: 只选择年龄大于30岁的用户
+  - type: filter_rows
+    params:
+      column: "age"
+      operator: ">"
+      value: 30
+
+  # 第三个处理器: 只选择我们关心的列
+  - type: select_columns
+    params:
+      columns:
+        - "id"
+        - "name"
+        - "email"
+        - "age"
+
+# 3. 数据汇: 将最终结果以格式化的JSON打印到标准输出 (控制台)
+sink:
+  type: stdout
+  params:
+    # format: "json" # 这是默认值，可以省略

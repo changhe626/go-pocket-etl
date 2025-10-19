@@ -1,0 +1,33 @@
+# config-csv-to-kafka.yml
+
+# 1. 数据源: 从哪个CSV文件读取
+source:
+  type: csv
+  params:
+    file_path: "./users.csv"
+    has_header: true
+    delimiter: ","
+
+# 2. 处理器链: (可选)
+processors:
+  # 第一个处理器: 将 id 列转换为整数
+  - type: convert_type
+    params:
+      column: "id"
+      type: "integer"
+
+  # 第二个处理器: 只选择需要的字段发送到 Kafka
+  - type: select_columns
+    params:
+      columns:
+        - "id"
+        - "name"
+        - "email"
+
+# 3. 数据汇: 将数据作为消息写入到Kafka
+sink:
+  type: kafka
+  params:
+    brokers:
+      - "127.0.0.1:9092"
+    topic: "user-events-csv"

@@ -1,0 +1,20 @@
+# config-csv-to-mysql.yml
+
+# 1. 数据源: 从哪个CSV文件读取
+source:
+  type: csv
+  params:
+    file_path: 'C:\Users\zhangke\GolandProjects\Go-Pocket-ETL\configs\data\users.csv'
+    has_header: true
+    delimiter: ","
+
+# 3. 数据汇: 将数据写入到MySQL的'users'表中
+sink:
+  type: mysql
+  params:
+    dsn: 'root:123456@tcp(127.0.0.1:3306)/db1'
+    table: "users"
+    column_mapping:
+      id: "user_id"
+      full_name: "user_name"
+      email: "email"

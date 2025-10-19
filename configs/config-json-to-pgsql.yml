@@ -1,0 +1,34 @@
+# config-json-to-pgsql.yml
+
+# 1. 数据源: 从哪个JSON文件读取
+source:
+  type: json
+  params:
+    file_path: "./users.json"
+
+# 2. 处理器链: (可选)
+processors:
+  # 第一个处理器: 只选择 premium 用户
+  - type: filter_rows
+    params:
+      column: "is_premium_user"
+      operator: "=="
+      value: true
+
+  # 第二个处理器: 对 email 进行脱敏
+  - type: mask_data
+    params:
+      column: "email"
+      method: "sha256"
+
+# 3. 数据汇: 将数据写入到PostgreSQL的'users'表中
+sink:
+  type: pgsql
+  params:
+    dsn: "postgres://your_user:your_password@127.0.0.1:5432/my_database?sslmode=disable"
+    table: "users"
+    column_mapping:
+      id: "user_id"
+      name: "username"
+      email: "email_address" # 写入的是脱敏后的 email
+      created_at: "creation_time"
