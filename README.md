@@ -7,6 +7,9 @@
 
 无需复杂的配置和部署，通过一个简单的二进制文件和一个YAML配置文件，即可快速实现常见的数据提取、转换和加载任务。
 
+### GitEE 地址:
+https://gitee.com/onyx/go-pocket-etl
+
 ---
 ## 为什么选择 Go-Pocket-ETL？
 
