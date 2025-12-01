@@ -18,6 +18,7 @@ import (
 	_ "github.com/example-user/go-pocket-etl/pkg/processors/mask_data"
 	_ "github.com/example-user/go-pocket-etl/pkg/processors/rename_column"
 	_ "github.com/example-user/go-pocket-etl/pkg/processors/select_columns"
+	_ "github.com/example-user/go-pocket-etl/pkg/sinks/doris"
 	_ "github.com/example-user/go-pocket-etl/pkg/sinks/kafka"
 	_ "github.com/example-user/go-pocket-etl/pkg/sinks/mysql"
 	_ "github.com/example-user/go-pocket-etl/pkg/sinks/pgsql"
